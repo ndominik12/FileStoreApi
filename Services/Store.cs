@@ -1,6 +1,6 @@
 ﻿using FileStoreApi.Models;
 using FileStoreApi.Services.Interfaces;
-using File = FileStoreApi.Models.File;
+using Microsoft.EntityFrameworkCore;
 
 namespace FileStoreApi.Services
 {
@@ -58,6 +58,48 @@ namespace FileStoreApi.Services
             {
                 return ex.Message;
             }
+        }
+
+        public async Task<object> GetAllAsync()
+        {
+            return await _context.Files
+                .Select(f => new { f.Id, f.FileName, f.ContentType, f.RegTime })
+                .ToListAsync();
+        }
+
+        public async Task<object?> UpdateAsync(Guid id, IFormFile formFile)
+        {
+            var file = await _context.Files.FindAsync(id);
+
+            if (file == null)
+            {
+                return null;
+            }
+
+            await formFile.CopyToAsync(_memoryStream);
+
+            file.FileData = _memoryStream.ToArray();
+            file.FileName = formFile.FileName;
+            file.ContentType = formFile.ContentType;
+
+            await _context.SaveChangesAsync();
+
+            return "Sikeres módosítás";
+        }
+
+        public async Task<object?> DeleteAsync(Guid id)
+        {
+            var file = await _context.Files.FindAsync(id);
+
+            if (file == null)
+            {
+                return null;
+            }
+
+            _context.Files.Remove(file);
+            await _context.SaveChangesAsync();
+
+            return "Sikeres törlés";
         }
     }
 }

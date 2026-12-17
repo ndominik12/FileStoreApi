@@ -15,9 +15,23 @@ namespace FileStoreApi.Services
             _memoryStream = memoryStream;
         }
 
-        public Task<object> DownloadAsync(Guid id)
+        public async Task<object> DownloadAsync(Guid id)
         {
-            throw new NotImplementedException();
+            try
+            {
+                var file = await _context.Files.FindAsync(id);
+
+                if (file == null)
+                {
+                    return "Nincs találat";
+                }
+
+                return file;
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
         }
 
         public async Task<object> UploadAsync(IFormFile formFile)
